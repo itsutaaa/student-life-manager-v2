@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>学生ライフマネージャー</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header glass">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-mark">★</div>
+        <span class="logo-text">StudyLife</span>
+      </div>
+      <div class="header-actions">
+        <span class="header-date" id="headerDate"></span>
+        <button class="theme-toggle" id="themeToggle" title="テーマ切替">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TAB NAV -->
+  <nav class="tab-nav glass">
+    <button class="tab-btn active" data-tab="dashboard">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">ホーム</span>
+    </button>
+    <button class="tab-btn" data-tab="budget">
+      <span class="tab-icon">💰</span>
+      <span class="tab-label">家計簿</span>
+    </button>
+    <button class="tab-btn" data-tab="todo">
+      <span class="tab-icon">✅</span>
+      <span class="tab-label">ToDo</span>
+    </button>
+    <button class="tab-btn" data-tab="study">
+      <span class="tab-icon">📚</span>
+      <span class="tab-label">学習</span>
+    </button>
+    <button class="tab-btn" data-tab="goals">
+      <span class="tab-icon">🎯</span>
+      <span class="tab-label">目標</span>
+    </button>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- ========== DASHBOARD ========== -->
+    <section class="tab-panel active" id="tab-dashboard">
+      <div class="panel-header">
+        <h2 class="panel-title">ダッシュボード</h2>
+        <p class="panel-sub" id="greetingText"></p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card glass sc-balance" onclick="switchTab('budget')">
+          <div class="sc-icon">💰</div>
+          <div class="sc-body">
+            <div class="sc-label">現在の残高</div>
+            <div class="sc-value" id="db-balance">¥0</div>
+          </div>
+        </div>
+        <div class="summary-card glass sc-income" onclick="switchTab('budget')">
+          <div class="sc-icon">📈</div>
+          <div class="sc-body">
+            <div class="sc-label">今月の収入</div>
+            <div class="sc-value" id="db-income">¥0</div>
+          </div>
+        </div>
+        <div class="summary-card glass sc-expense" onclick="switchTab('budget')">
+          <div class="sc-icon">📉</div>
+          <div class="sc-body">
+            <div class="sc-label">今月の支出</div>
+            <div class="sc-value" id="db-expense">¥0</div>
+          </div>
+        </div>
+        <div class="summary-card glass sc-todo" onclick="switchTab('todo')">
+          <div class="sc-icon">📝</div>
+          <div class="sc-body">
+            <div class="sc-label">未完了ToDo</div>
+            <div class="sc-value" id="db-todo">0件</div>
+          </div>
+        </div>
+        <div class="summary-card glass sc-study" onclick="switchTab('study')">
+          <div class="sc-icon">⏱️</div>
+          <div class="sc-body">
+            <div class="sc-label">総学習時間</div>
+            <div class="sc-value" id="db-study">0h 0m</div>
+          </div>
+        </div>
+        <div class="summary-card glass sc-goals" onclick="switchTab('goals')">
+          <div class="sc-icon">🎯</div>
+          <div class="sc-body">
+            <div class="sc-label">目標達成率</div>
+            <div class="sc-value" id="db-goals">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-row">
+        <span class="section-title">現在の目標</span>
+        <button class="link-btn" onclick="switchTab('goals')">すべて →</button>
+      </div>
+      <div id="db-goals-preview" class="goals-preview"></div>
+
+      <div class="section-row" style="margin-top:20px">
+        <span class="section-title">直近7日間の学習時間</span>
+      </div>
+      <div class="card glass chart-card">
+        <canvas id="dashStudyChart"></canvas>
+      </div>
+    </section>
+
+    <!-- ========== 家計簿 ========== -->
+    <section class="tab-panel" id="tab-budget">
+      <div class="panel-header">
+        <h2 class="panel-title">家計簿</h2>
+        <p class="panel-sub">収支を記録・管理する</p>
+      </div>
+
+      <div class="hero-card glass">
+        <div class="hero-label">現在の残高</div>
+        <div class="hero-amount" id="balanceDisplay">¥0</div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-label">📈 収入</span>
+            <span class="hero-stat-val income-text" id="totalIncome">¥0</span>
+          </div>
+          <div class="hero-sep"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">📉 支出</span>
+            <span class="hero-stat-val expense-text" id="totalExpense">¥0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div class="type-toggle">
+          <button class="type-btn active" id="typeIncome" onclick="setBudgetType('income')">📈 収入</button>
+          <button class="type-btn" id="typeExpense" onclick="setBudgetType('expense')">📉 支出</button>
+        </div>
+        <div class="input-row">
+          <input type="text" class="input-field" id="budgetDesc" placeholder="内容（例：バイト代）" />
+        </div>
+        <div class="input-row">
+          <select class="input-field select-field" id="budgetCategory">
+            <option value="食費">🍜 食費</option>
+            <option value="交通費">🚃 交通費</option>
+            <option value="娯楽">🎮 娯楽</option>
+            <option value="学費">📚 学費</option>
+            <option value="日用品">🛒 日用品</option>
+            <option value="バイト">💼 バイト</option>
+            <option value="仕送り">🏠 仕送り</option>
+            <option value="その他">📦 その他</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <input type="number" class="input-field" id="budgetAmount" placeholder="金額（¥）" />
+          <button class="btn-primary" onclick="addTransaction()">追加</button>
+        </div>
+      </div>
+
+      <!-- 収入・支出の割合グラフ -->
+      <div class="card glass chart-card">
+        <div class="card-title-row">
+          <span class="card-title">収入・支出の割合</span>
+        </div>
+        <div class="pie-wrap">
+          <canvas id="budgetPieChart"></canvas>
+        </div>
+        <div id="pieNoData" class="empty-state">取引データがありません</div>
+      </div>
+
+      <div class="card glass">
+        <div class="card-title-row">
+          <span class="card-title">取引履歴</span>
+          <button class="link-btn danger" onclick="clearTransactions()">クリア</button>
+        </div>
+        <div id="transactionList" class="item-list">
+          <div class="empty-state">まだ取引がありません</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ToDo ========== -->
+    <section class="tab-panel" id="tab-todo">
+      <div class="panel-header">
+        <h2 class="panel-title">ToDoリスト</h2>
+        <p class="panel-sub">タスクを整理する</p>
+      </div>
+
+      <div class="card glass progress-card">
+        <div class="progress-info">
+          <span class="progress-label">完了率</span>
+          <span class="progress-pct" id="todoPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="todoProgressBar" style="width:0%"></div>
+        </div>
+        <div class="progress-counts" id="todoCounts">0 / 0 タスク完了</div>
+      </div>
+
+      <div class="card glass">
+        <div class="input-row">
+          <input type="text" class="input-field" id="todoInput" placeholder="新しいタスクを入力..." />
+          <button class="btn-primary" onclick="addTodo()">追加</button>
+        </div>
+        <div class="input-row">
+          <input type="date" class="input-field" id="todoDue" />
+          <select class="input-field select-field" id="todoPriority">
+            <option value="normal">通常</option>
+            <option value="high">🔴 優先高</option>
+            <option value="low">🔵 優先低</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div class="filter-tabs">
+          <button class="filter-btn active" onclick="filterTodos('all', this)">すべて</button>
+          <button class="filter-btn" onclick="filterTodos('active', this)">未完了</button>
+          <button class="filter-btn" onclick="filterTodos('done', this)">完了済み</button>
+        </div>
+        <div id="todoList" class="item-list">
+          <div class="empty-state">タスクを追加してください</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 学習 ========== -->
+    <section class="tab-panel" id="tab-study">
+      <div class="panel-header">
+        <h2 class="panel-title">学習時間</h2>
+        <p class="panel-sub">科目ごとの勉強時間を記録する</p>
+      </div>
+
+      <div class="hero-card glass study-hero">
+        <div class="hero-label">総学習時間</div>
+        <div class="hero-amount" id="totalStudyTime">0時間 0分</div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-label">📋 記録数</span>
+            <span class="hero-stat-val" id="studySessionCount">0件</span>
+          </div>
+          <div class="hero-sep"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">📚 科目数</span>
+            <span class="hero-stat-val" id="studySubjectCount">0科目</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div class="input-row">
+          <input type="text" class="input-field" id="studySubject" placeholder="科目名（例：数学）" list="subjectSuggestions" />
+          <datalist id="subjectSuggestions"></datalist>
+        </div>
+        <div class="input-row">
+          <input type="number" class="input-field" id="studyHours" placeholder="時間" min="0" max="24" />
+          <input type="number" class="input-field" id="studyMinutes" placeholder="分" min="0" max="59" />
+          <button class="btn-primary" onclick="addStudySession()">記録</button>
+        </div>
+      </div>
+
+      <!-- 科目別学習時間グラフ -->
+      <div class="card glass chart-card">
+        <div class="card-title-row">
+          <span class="card-title">科目別学習時間</span>
+        </div>
+        <canvas id="studyBarChart"></canvas>
+        <div id="barNoData" class="empty-state">学習記録がありません</div>
+      </div>
+
+      <div class="card glass">
+        <div class="card-title-row"><span class="card-title">科目別合計</span></div>
+        <div id="studyBySubject" class="item-list">
+          <div class="empty-state">学習記録がありません</div>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div class="card-title-row">
+          <span class="card-title">記録履歴</span>
+          <button class="link-btn danger" onclick="clearStudy()">クリア</button>
+        </div>
+        <div id="studyList" class="item-list">
+          <div class="empty-state">記録がありません</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 目標 ========== -->
+    <section class="tab-panel" id="tab-goals">
+      <div class="panel-header">
+        <h2 class="panel-title">目標管理</h2>
+        <p class="panel-sub">目標を設定して達成率を確認する</p>
+      </div>
+
+      <div class="card glass">
+        <div class="input-row">
+          <input type="text" class="input-field" id="goalTitle" placeholder="目標（例：TOEIC 800点）" />
+        </div>
+        <div class="input-row">
+          <input type="date" class="input-field" id="goalDeadline" />
+          <select class="input-field select-field" id="goalCategory">
+            <option value="study">📚 学習</option>
+            <option value="health">💪 健康</option>
+            <option value="work">💼 仕事</option>
+            <option value="personal">✨ 個人</option>
+          </select>
+        </div>
+        <button class="btn-primary btn-full" onclick="addGoal()">目標を追加</button>
+      </div>
+
+      <div id="goalsList" class="goals-list"></div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
